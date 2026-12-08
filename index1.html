@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="kk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURO-3D | Адам миының құрылысы — Ерболұлы Заңғар</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js & OrbitControls (Reliable CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#040711',
+                            card: '#0b1121',
+                            border: '#1e293b',
+                            cyan: '#00f0ff',
+                            violet: '#8b5cf6',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #040711;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Cyber-Medical Glassmorphism */
+        .hud-panel {
+            background: rgba(11, 17, 33, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .hud-panel-glow {
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* Grid Background Overlay */
+        .cyber-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+        }
+
+        /* 3D Canvas Container */
+        #brain-3d-wrapper {
+            position: relative;
+            width: 100%;
+            height: 620px;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 45%, #0f1d3a 0%, #050914 75%, #02040a 100%);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            box-shadow: 0 0 50px rgba(0, 240, 255, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            #brain-3d-wrapper {
+                height: 460px;
+            }
+        }
+
+        #brain-3d-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        #brain-3d-canvas:active {
+            cursor: grabbing;
+        }
+
+        /* Floating 3D HTML Callout Tag */
+        #callout-3d {
+            position: absolute;
+            pointer-events: none;
+            transform: translate(-50%, -120%);
+            transition: opacity 0.2s ease;
+            z-index: 20;
+        }
+
+        /* Scanline effect for hologram feel */
+        .scanline {
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0, 240, 255, 0.03) 50%,
+                rgba(0, 240, 255, 0.03)
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #040711;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f0ff;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-ring 4s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="cyber-grid antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 hud-panel border-b border-cyan-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-cyan-400 rounded-full animate-ping"></span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-lg sm:text-xl tracking-wider text-white">NEURO<span class="text-cyan-400">3D</span></span>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 rounded">PRO</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400 block">Адам миының 3D атласы</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
+                    <a href="#viewport-3d" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> 3D Модель
+                    </a>
+                    <a href="#synapse-sim" class="hover:text-cyan-400 transition-colors">Нейрон импульсі</a>
+                    <a href="#anatomy-atlas" class="hover:text-cyan-400 transition-colors">Анатомиялық атлас</a>
+                    <a href="#neuro-quiz" class="hover:text-cyan-400 transition-colors">Нейро-Тест</a>
+                </nav>
+
+                <!-- Author Credit Badge -->
+                <div class="flex items-center gap-2.5 bg-slate-900/90 border border-cyan-400/40 px-3.5 py-1.5 rounded-full shadow-lg shadow-cyan-500/10">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-200">
+                        Авторы: <span class="text-cyan-400 font-bold">Ерболұлы Заңғар</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10">
+
+        <!-- Hero Banner -->
+        <section class="pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono mb-4">
+                        <span>SYS.ONLINE // ИНТЕРАКТИВТІ 3D НЕЙРОВИЗУАЛИЗАЦИЯ</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
+                        Адам миының <br class="hidden sm:block">
+                        <span class="bg-gradient-to-r from-cyan-400 via-sky-300 to-violet-400 bg-clip-text text-transparent">
+                            3D құрылысы мен динамикасы
+                        </span>
+                    </h1>
+                </div>
+                <div class="max-w-md">
+                    <p class="text-slate-400 text-sm sm:text-base leading-relaxed mb-4">
+                        Нақты уақыттағы 3D модельді 360° айналдырыңыз, ми бөліктерін таңдап зерттеңіз және жүйке импульстарының таралуын бақылаңыз.
+                    </p>
+                    <div class="flex items-center gap-4 text-xs font-mono text-slate-400">
+                        <span class="flex items-center gap-1.5 text-cyan-400">🖱️ Айналдыру: Сол жақ батырма</span>
+                        <span class="flex items-center gap-1.5 text-violet-400">🔍 Масштаб: Дөңгелек</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3D INTERACTIVE VIEWPORT & TELEMETRY HUD SECTION -->
+        <section id="viewport-3d" class="pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                
+                <!-- Left/Center: 3D Three.js Canvas Viewport -->
+                <div class="lg:col-span-8 flex flex-col gap-4">
+                    <div id="brain-3d-wrapper">
+                        <canvas id="brain-3d-canvas"></canvas>
+                        <div class="scanline absolute inset-0"></div>
+
+                        <!-- Top-Left Viewport Telemetry Overlay -->
+                        <div class="absolute top-4 left-4 z-10 pointer-events-none flex flex-col gap-1.5">
+                            <div class="px-3 py-1 rounded-lg bg-slate-950/80 border border-cyan-500/30 backdrop-blur-md text-[11px] font-mono text-cyan-400 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                                <span>3D ENGINE: ACTIVE // 86B NEURONS</span>
+                            </div>
+                            <div class="px-3 py-1 rounded-lg bg-slate-950/70 border border-slate-800 text-[11px] font-mono text-slate-300">
+                                Авторы: <span class="text-white font-semibold">Ерболұлы Заңғар</span>
+                            </div>
+                        </div>
+
+                        <!-- Top-Right 3D View Mode Controls -->
+                        <div class="absolute top-4 right-4 z-10 flex flex-wrap justify-end gap-2">
+                            <button onclick="setRenderMode('solid')" id="mode-solid" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/30 transition-all">
+                                3D Рельеф
+                            </button>
+                            <button onclick="setRenderMode('hologram')" id="mode-hologram" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-900/85 text-cyan-300 border border-cyan-500/30 hover:bg-slate-800 transition-all">
+                                Голограмма
+                            </button>
+                            <button onclick="setRenderMode('wireframe')" id="mode-wireframe" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-900/85 text-cyan-300 border border-cyan-500/30 hover:bg-slate-800 transition-all">
+                                Нейро-тор
+                            </button>
+                        </div>
+
+                        <!-- Floating 3D Callout Badge (Follows selected 3D lobe) -->
+                        <div id="callout-3d" class="hidden">
+                            <div class="px-3.5 py-2 rounded-xl bg-slate-950/90 border border-cyan-400 shadow-lg shadow-cyan-500/30 backdrop-blur-md text-center">
+                                <div id="callout-title" class="text-xs font-bold text-white whitespace-nowrap">Маңдай бөлігі</div>
+                                <div id="callout-sub" class="text-[10px] font-mono text-cyan-400 whitespace-nowrap">Lobus frontalis</div>
+                            </div>
+                            <div class="w-0.5 h-4 bg-cyan-400 mx-auto"></div>
+                        </div>
+
+                        <!-- Bottom-Left Camera & Animation Controls -->
+                        <div class="absolute bottom-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleAutoRotate()" id="btn-autorotate" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/90 text-emerald-400 border border-emerald-500/40 hover:bg-slate-800 transition-all flex items-center gap-1.5">
+                                    <span>🔄 Авто-айналу: ҚОСУЛЫ</span>
+                                </button>
+                                <button onclick="triggerBrainPulse()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-violet-600/90 hover:bg-violet-500 text-white border border-violet-400/50 shadow-lg shadow-violet-500/30 transition-all flex items-center gap-1.5">
+                                    <span>⚡ Импульс жіберу</span>
+                                </button>
+                            </div>
+                            <button onclick="resetCameraView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/90 text-slate-300 border border-slate-700 hover:border-cyan-400 hover:text-white transition-all">
+                                🎯 Камераны қалпына келтіру
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Region Selector Bar -->
+                    <div class="hud-panel rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2">
+                        <span class="text-xs font-mono text-slate-400 mr-1 hidden sm:inline">БӨЛІМДІ ТАҢДАУ:</span>
+                        <button onclick="focusBrainRegion('all')" id="reg-all" class="reg-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white border border-slate-600 hover:border-cyan-400 transition-all">
+                            🌐 Толық ми
+                        </button>
+                        <button onclick="focusBrainRegion('frontal')" id="reg-frontal" class="reg-btn px-3 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/30 transition-all">
+                            Маңдай бөлігі
+                        </button>
+                        <button onclick="focusBrainRegion('parietal')" id="reg-parietal" class="reg-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-700 hover:border-violet-400 transition-all">
+                            Төбе бөлігі
+                        </button>
+                        <button onclick="focusBrainRegion('temporal')" id="reg-temporal" class="reg-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-700 hover:border-emerald-400 transition-all">
+                            Самай бөлігі
+                        </button>
+                        <button onclick="focusBrainRegion('occipital')" id="reg-occipital" class="reg-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-700 hover:border-rose-400 transition-all">
+                            Шүйде бөлігі
+                        </button>
+                        <button onclick="focusBrainRegion('cerebellum')" id="reg-cerebellum" class="reg-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-700 hover:border-amber-400 transition-all">
+                            Мишық
+                        </button>
+                        <button onclick="focusBrainRegion('stem')" id="reg-stem" class="reg-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-700 hover:border-sky-400 transition-all">
+                            Ми бағаны
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Dynamic Telemetry & Anatomical Info HUD -->
+                <div class="lg:col-span-4 hud-panel hud-panel-glow rounded-3xl p-6 sm:p-7 flex flex-col justify-between border-t-4 border-cyan-400" id="telemetry-panel">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span id="hud-category" class="px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                                ҮЛКЕН МИ СЫҢАРЫ
+                            </span>
+                            <span id="hud-latin" class="text-xs font-mono italic text-slate-400">Lobus frontalis</span>
+                        </div>
+
+                        <h2 id="hud-title" class="text-2xl sm:text-3xl font-black text-white mb-3 tracking-tight">
+                            Маңдай бөлігі
+                        </h2>
+
+                        <p id="hud-description" class="text-slate-300 text-sm leading-relaxed mb-5">
+                            Адам миының ең үлкен және эволюциялық тұрғыдан ең дамыған бөлігі. Саналы ойлауға, жоспарлауға, сөйлеуге және ерікті қозғалыстарды басқаруға жауап береді.
+                        </p>
+
+                        <!-- Telemetry Metrics Bars -->
+                        <div class="grid grid-cols-2 gap-3 mb-5">
+                            <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                                <div class="text-[11px] font-mono text-slate-400">Көлем үлесі</div>
+                                <div id="hud-volume" class="text-lg font-black text-cyan-400 font-mono mt-0.5">~41%</div>
+                            </div>
+                            <div class="bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                                <div class="text-[11px] font-mono text-slate-400">Белсенділік жиілігі</div>
+                                <div id="hud-freq" class="text-lg font-black text-violet-400 font-mono mt-0.5">Бета (14–30 Гц)</div>
+                            </div>
+                        </div>
+
+                        <!-- Key Functions List -->
+                        <div class="bg-slate-950/60 rounded-2xl p-4 border border-slate-800/90 mb-5">
+                            <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400 mb-3 flex items-center gap-2">
+                                <span>⚡ Негізгі қызметтері</span>
+                            </h3>
+                            <ul id="hud-functions" class="space-y-2 text-xs sm:text-sm text-slate-300">
+                                <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">›</span> Логикалық талдау және шешім қабылдау</li>
+                                <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">›</span> Ерікті бұлшықет қимылдарын басқару</li>
+                                <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">›</span> Сөйлеу тілін құрастыру (Брока орталығы)</li>
+                                <li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">›</span> Эмоция мен мінез-құлықты бақылау</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Clinical / Scientific Note -->
+                    <div class="p-3.5 rounded-xl bg-gradient-to-r from-cyan-500/10 to-violet-500/10 border border-cyan-500/25">
+                        <p id="hud-fact" class="text-xs text-slate-200 leading-relaxed">
+                            <strong class="text-cyan-400">Ғылыми дерек:</strong> Маңдай бөлігі адамның 25 жасына дейін толық миелинденіп, дамып жетіледі.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE NEURON ACTION POTENTIAL SIMULATOR -->
+        <section id="synapse-sim" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="hud-panel rounded-3xl p-6 sm:p-10 border border-violet-500/30">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30 text-xs font-mono font-bold">
+                            ИНТЕРАКТИВТІ СИМУЛЯТОР // ЖҮЙКЕ ИМПУЛЬСІ
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-white mt-3">
+                            Нейрон және Синапстық беріліс
+                        </h2>
+                        <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
+                            Мидағы 86 миллиард нейрон секундына миллиондаған электр импульстарын (әрекет потенциалын) жібереді. Төмендегі батырманы басып, импульстің аксон бойымен өтуін іске қосыңыз!
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="fireNeuronImpulse()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 hover:from-cyan-400 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                            <span>⚡ Әрекет потенциалын іске қосу</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Animated Neuron Canvas -->
+                <div class="relative w-full h-72 sm:h-80 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden mb-6">
+                    <canvas id="neuron-sim-canvas" class="w-full h-full block"></canvas>
+                    
+                    <!-- Labels Overlay -->
+                    <div class="absolute top-3 left-4 text-[11px] font-mono text-cyan-400 bg-slate-900/80 px-2.5 py-1 rounded border border-cyan-500/30">
+                        Сигнал жылдамдығы: <span id="impulse-speed-text" class="text-white font-bold">120 м/с (Миелинді аксон)</span>
+                    </div>
+                    <div class="absolute bottom-3 right-4 text-[11px] font-mono text-amber-400 bg-slate-900/80 px-2.5 py-1 rounded border border-amber-500/30">
+                        Синапс күйі: <span id="synapse-status" class="text-white font-bold">Күту режимі</span>
+                    </div>
+                </div>
+
+                <!-- Neuron Parts Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-950/75 p-4 rounded-2xl border border-slate-800 hover:border-cyan-500/40 transition-all">
+                        <div class="text-cyan-400 font-mono text-xs font-bold mb-1">01 // ДЕНДРИТТЕР</div>
+                        <h4 class="text-white font-bold text-base mb-1.5">Сигнал қабылдағыш</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Басқа нейрондардан келетін химиялық және электрлік импульстарды жинап, жасуша денесіне бағыттайды.</p>
+                    </div>
+                    <div class="bg-slate-950/75 p-4 rounded-2xl border border-slate-800 hover:border-violet-500/40 transition-all">
+                        <div class="text-violet-400 font-mono text-xs font-bold mb-1">02 // СОМА (ДЕНЕСІ)</div>
+                        <h4 class="text-white font-bold text-base mb-1.5">Ақпарат өңдеу</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Құрамында ядро мен органоидтар орналасқан. Келген сигналдарды қорытып, импульс жіберу туралы шешім қабылдайды.</p>
+                    </div>
+                    <div class="bg-slate-950/75 p-4 rounded-2xl border border-slate-800 hover:border-emerald-500/40 transition-all">
+                        <div class="text-emerald-400 font-mono text-xs font-bold mb-1">03 // АКСОНЫ МЕН МИЕЛИН</div>
+                        <h4 class="text-white font-bold text-base mb-1.5">Жылдам тасымал</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Миелин қабықшасы электр оқшаулағыш қызметін атқарып, импульстің Ранвье үзілістері арқылы секірмелі түрде жылдам өтуін қамтамасыз етеді.</p>
+                    </div>
+                    <div class="bg-slate-950/75 p-4 rounded-2xl border border-slate-800 hover:border-amber-500/40 transition-all">
+                        <div class="text-amber-400 font-mono text-xs font-bold mb-1">04 // СИНАПС</div>
+                        <h4 class="text-white font-bold text-base mb-1.5">Нейромедиаторлар</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">Аксон ұшындағы түйіспе. Дофамин, серотонин, глутамат сияқты нейромедиаторлар арқылы сигнал келесі нейронға беріледі.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANATOMICAL ATLAS & DEEP DIVE CARDS -->
+        <section id="anatomy-atlas" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-mono font-bold">АНАТОМИЯЛЫҚ ҚҰРЫЛЫМ</span>
+                <h2 class="text-2xl sm:text-4xl font-black text-white mt-3">Мидың терең құрылымдары мен жүйелері</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto text-sm sm:text-base mt-2">
+                    Сыртқы ми қыртысынан бөлек, мидың ішкі бөлігінде тіршілік пен эмоцияға жауапты маңызды құрылымдар орналасқан.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: Лимбиялық жүйе -->
+                <div class="hud-panel rounded-3xl p-6 flex flex-col justify-between hover:border-cyan-400/50 transition-all">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-2xl mb-5">❤️‍🔥</div>
+                        <div class="text-xs font-mono text-rose-400 mb-1">ЭМОЦИЯ ЖӘНЕ ЖАД</div>
+                        <h3 class="text-xl font-bold text-white mb-3">Лимбиялық жүйе</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                            Мидың орталық бөлігінде орналасқан құрылымдар кешені. Ол эмоцияларды, мотивацияны, мінез-құлықты және есте сақтауды реттейді.
+                        </p>
+                    </div>
+                    <div class="space-y-2 pt-4 border-t border-slate-800 text-xs">
+                        <div class="flex justify-between"><span class="text-slate-400">Гиппокамп:</span><span class="text-white font-semibold">Жадты шоғырландыру</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Амигдала (Бадамша):</span><span class="text-white font-semibold">Қорқыныш пен эмоция</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Гипоталамус:</span><span class="text-white font-semibold">Гормондар мен гомеостаз</span></div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Оң және Сол сыңарлар -->
+                <div class="hud-panel rounded-3xl p-6 flex flex-col justify-between hover:border-cyan-400/50 transition-all">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-2xl mb-5">⚖️</div>
+                        <div class="text-xs font-mono text-cyan-400 mb-1">ФУНКЦИОНАЛДЫҚ АСИММЕТРИЯ</div>
+                        <h3 class="text-xl font-bold text-white mb-3">Оң және Сол ми сыңарлары</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                            Екі сыңарды 200 миллионнан астам жүйке талшығынан тұратын <strong>сүйелді дене (corpus callosum)</strong> біріктіріп, ақпарат алмасуды қамтамасыз етеді.
+                        </p>
+                    </div>
+                    <div class="space-y-2 pt-4 border-t border-slate-800 text-xs">
+                        <div class="flex justify-between"><span class="text-cyan-400 font-bold">Сол сыңар:</span><span class="text-slate-200">Тіл, логика, есептеу</span></div>
+                        <div class="flex justify-between"><span class="text-violet-400 font-bold">Оң сыңар:</span><span class="text-slate-200">Кеңістік, өнер, интуиция</span></div>
+                        <div class="flex justify-between"><span class="text-emerald-400 font-bold">Қыртыс қалыңдығы:</span><span class="text-slate-200">2 – 4.5 мм (Сұр зат)</span></div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Қорғаныш қабықтары -->
+                <div class="hud-panel rounded-3xl p-6 flex flex-col justify-between hover:border-cyan-400/50 transition-all">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl mb-5">🛡️</div>
+                        <div class="text-xs font-mono text-emerald-400 mb-1">БИОЛОГИЯЛЫҚ ҚОРҒАНЫС</div>
+                        <h3 class="text-xl font-bold text-white mb-3">Ми қабықтары мен Ликвор</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                            Нәзік ми тіндері бас сүйегінен бөлек үш қорғаныш қабықшасымен (қатты, торлы, жұмсақ) және жұлын-ми сұйықтығымен (ликвор) қорғалған.
+                        </p>
+                    </div>
+                    <div class="space-y-2 pt-4 border-t border-slate-800 text-xs">
+                        <div class="flex justify-between"><span class="text-slate-400">Ликвор көлемі:</span><span class="text-white font-semibold">~130 – 150 мл</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Қызметі:</span><span class="text-white font-semibold">Соққыны жұмсарту</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Гематоэнцефалдық тосқауыл:</span><span class="text-white font-semibold">Микробтардан қорғау</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE NEURO-QUIZ SECTION -->
+        <section id="neuro-quiz" class="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+            <div class="hud-panel hud-panel-glow rounded-3xl p-6 sm:p-10 border border-cyan-500/30">
+                <div class="text-center mb-8">
+                    <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold">
+                        NEURO-TEST // БІЛІМДІ ТЕКСЕРУ
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-3">Нейробиологиялық викторина</h2>
+                    <p class="text-slate-400 text-sm mt-1">3D модельден алған біліміңізді сынап көріңіз.</p>
+                </div>
+
+                <div id="quiz-box">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
+                        <span id="q-counter">СҰРАҚ 01 / 05</span>
+                        <span id="q-score" class="text-cyan-400 font-bold">ҰПАЙ: 0</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden mb-6 border border-slate-800">
+                        <div id="q-progress" class="h-full bg-gradient-to-r from-cyan-400 to-violet-500 transition-all duration-300" style="width: 20%;"></div>
+                    </div>
+
+                    <h3 id="q-text" class="text-lg sm:text-xl font-bold text-white mb-6 leading-snug">
+                        Сұрақ жүктелуде...
+                    </h3>
+
+                    <div id="q-options" class="space-y-3"></div>
+
+                    <div id="q-feedback" class="hidden mt-5 p-4 rounded-xl text-sm"></div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button id="q-next" onclick="handleNextQuestion()" class="hidden px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-all">
+                            Келесі сұрақ →
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-final" class="hidden text-center py-8">
+                    <div id="final-icon" class="text-6xl mb-4">🧠</div>
+                    <h3 id="final-heading" class="text-2xl sm:text-3xl font-black text-white mb-2">Тест аяқталды!</h3>
+                    <p id="final-summary" class="text-slate-300 mb-6">Нәтижеңіз есептелді.</p>
+                    <button onclick="resetNeuroQuiz()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white font-bold hover:opacity-90 transition-all">
+                        Қайта тапсыру
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-slate-800/90 bg-slate-950/95 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-violet-600 flex items-center justify-center font-black text-white text-sm">
+                        3D
+                    </div>
+                    <div>
+                        <p class="text-white font-bold text-base">NEURO-3D // Адам миының құрылысы</p>
+                        <p class="text-slate-400 text-xs">Интерактивті 3D білім беру платформасы</p>
+                    </div>
+                </div>
+
+                <div class="text-center md:text-right">
+                    <p class="text-sm sm:text-base font-semibold text-slate-200">
+                        Жоба авторы: <span class="text-cyan-400 font-extrabold">Ерболұлы Заңғар</span>
+                    </p>
+                    <p class="text-xs text-slate-500 mt-1 font-mono">© 2026 Барлық құқықтар қорғалған.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         THREE.JS 3D BRAIN ENGINE + INTERACTIVE NEURON SIMULATOR + QUIZ LOGIC
+         ===================================================================== -->
+    <script>
+        // -----------------------------------------------------------------
+        // 1. ANATOMICAL TELEMETRY DATA (KAZAKH)
+        // -----------------------------------------------------------------
+        const REGION_DATA = {
+            all: {
+                category: "ОРТАЛЫҚ ЖҮЙКЕ ЖҮЙЕСІ",
+                latin: "Encephalon (Тұтас ми)",
+                title: "Адам миы (Жалпы көрініс)",
+                colorHex: "#00f0ff",
+                borderClass: "border-cyan-400",
+                volume: "100% (~1350 см³)",
+                freq: "0.5 – 100 Гц",
+                description: "Адам миы — бас сүйек қуысында орналасқан орталық жүйке жүйесінің басты мүшесі. Ол 86 миллиард нейрон мен триллиондаған синапстық байланыстардан тұрады.",
+                functions: [
+                    "Барлық ағза мүшелерінің жұмысын үйлестіру",
+                    "Сана, ойлау, есте сақтау және сөйлеу қабілеті",
+                    "Сезім мүшелерінен келетін ақпаратты талдау",
+                    "Ішкі ортаның тұрақтылығын (гомеостазды) сақтау"
+                ],
+                fact: "Ми дене салмағының небәрі 2%-ын құраса да, бүкіл ағзадағы оттегі мен энергияның 20%-ын тұтынады.",
+                camPos: { x: 0, y: 0.4, z: 5.4 },
+                targetPos: { x: 0, y: 0, z: 0 }
+            },
+            frontal: {
+                category: "ҮЛКЕН МИ СЫҢАРЫ",
+                latin: "Lobus frontalis",
+                title: "Маңдай бөлігі",
+                colorHex: "#00f0ff",
+                borderClass: "border-cyan-400",
+                volume: "~41%",
+                freq: "Бета (14–30 Гц)",
+                description: "Адам миының ең үлкен және эволюциялық тұрғыдан ең жас бөлігі. Саналы ойлауға, жоспарлауға, сөйлеуге және ерікті қозғалыстарды басқаруға жауап береді.",
+                functions: [
+                    "Логикалық талдау, жоспарлау және шешім қабылдау",
+                    "Ерікті бұлшықет қимылдарын басқару (моторлы қыртыс)",
+                    "Сөйлеу тілін құрастыру (Брока орталығы)",
+                    "Эмоциялар мен әлеуметтік мінез-құлықты бақылау"
+                ],
+                fact: "Маңдай бөлігі адамның 25 жасына дейін толық миелинденіп, дамып жетіледі.",
+                camPos: { x: -3.2, y: 1.2, z: 3.6 },
+                targetPos: { x: -0.7, y: 0.35, z: 0 }
+            },
+            parietal: {
+                category: "ҮЛКЕН МИ СЫҢАРЫ",
+                latin: "Lobus parietalis",
+                title: "Төбе бөлігі",
+                colorHex: "#8b5cf6",
+                borderClass: "border-violet-400",
+                volume: "~19%",
+                freq: "Альфа (8–13 Гц)",
+                description: "Мидың жоғарғы ортаңғы бөлігінде орналасқан. Ол денеден келетін сипап-сезу, температуралық және ауырсыну сигналдарын өңдейді.",
+                functions: [
+                    "Сипап-сезу, қысым, жылу мен суықты сезіну",
+                    "Кеңістікте бағдарлану және дене мүшелерінің орнын білу",
+                    "Оқу, жазу және математикалық есептеулерді орындау",
+                    "Сенсорлық ақпараттарды біртұтас бейнеге біріктіру"
+                ],
+                fact: "Төбе бөлігіндегі соматосенсорлық қыртыста саусақ ұштары мен ерінге ең көп нейрондар бөлінген.",
+                camPos: { x: 0.8, y: 2.8, z: 3.6 },
+                targetPos: { x: 0.3, y: 0.75, z: 0 }
+            },
+            temporal: {
+                category: "ҮЛКЕН МИ СЫҢАРЫ",
+                latin: "Lobus temporalis",
+                title: "Самай бөлігі",
+                colorHex: "#10b981",
+                borderClass: "border-emerald-400",
+                volume: "~22%",
+                freq: "Тета (4–7 Гц)",
+                description: "Мидың бүйірлік төменгі бөлігінде орналасқан. Есту, сөйлеу тілін түсіну және ұзақ мерзімді есте сақтауға жауап береді.",
+                functions: [
+                    "Дыбыстар мен музыканы қабылдау және талдау",
+                    "Ауызекі сөйлеу тілін түсіну (Вернике орталығы)",
+                    "Ұзақ мерзімді есте сақтау (ішкі жағында гиппокамп бар)",
+                    "Адамдардың бет-әлпетін тану және иіс сезу"
+                ],
+                fact: "Самай бөлігінің ішіндегі гиппокамп қысқа мерзімді естеліктерді ұзақ мерзімді жадқа айналдырады.",
+                camPos: { x: -0.2, y: -0.3, z: 4.5 },
+                targetPos: { x: -0.1, y: -0.25, z: 0.5 }
+            },
+            occipital: {
+                category: "ҮЛКЕН МИ СЫҢАРЫ",
+                latin: "Lobus occipitalis",
+                title: "Шүйде бөлігі",
+                colorHex: "#f43f5e",
+                borderClass: "border-rose-400",
+                volume: "~18%",
+                freq: "Гамма (30–80 Гц)",
+                description: "Мидың артқы жағында орналасқан басты көру орталығы. Көздің торлы қабығынан келетін сигналдарды өңдеп, бейнеге айналдырады.",
+                functions: [
+                    "Көру сигналдарын қабылдау және өңдеу",
+                    "Түстерді, пішіндерді және қозғалысты ажырату",
+                    "Қашықтық пен кеңістік тереңдігін бағалау",
+                    "Көрген бейнелерді тану және интерпретациялау"
+                ],
+                fact: "Көздеріміз тек жарықты қабылдайды, ал біз шын мәнінде шүйде бөлігіміз арқылы «көреміз».",
+                camPos: { x: 3.4, y: 0.6, z: 3.4 },
+                targetPos: { x: 1.15, y: 0.1, z: 0 }
+            },
+            cerebellum: {
+                category: "АРТҚЫ МИ",
+                latin: "Cerebellum",
+                title: "Мишық (Кіші ми)",
+                colorHex: "#f59e0b",
+                borderClass: "border-amber-400",
+                volume: "10% (50% нейрон)",
+                freq: "Жоғары жиілікті",
+                description: "Шүйде бөлігінің астында, ми бағанының артында орналасқан. Дененің тепе-теңдігі мен қозғалыстардың дәлдігін басқарады.",
+                functions: [
+                    "Дененің тепе-теңдігі мен тік жүруін сақтау",
+                    "Бұлшықеттердің үйлесімді және дәл қозғалысын реттеу",
+                    "Қозғалыс дағдыларын (жүзу, велосипед тебу) есте сақтау",
+                    "Көз қозғалысын тұрақтандыру"
+                ],
+                fact: "Мишық ми көлемінің 10%-ын ғана алса да, онда мидағы барлық нейрондардың жартысынан көбі орналасқан.",
+                camPos: { x: 2.5, y: -1.4, z: 3.5 },
+                targetPos: { x: 0.75, y: -0.75, z: 0 }
+            },
+            stem: {
+                category: "НЕГІЗГІ БӨЛІМ",
+                latin: "Truncus encephali",
+                title: "Ми бағаны",
+                colorHex: "#38bdf8",
+                borderClass: "border-sky-400",
+                volume: "~3%",
+                freq: "Автоматты ырғақ",
+                description: "Миды жұлынмен байланыстыратын ежелгі бөлім (ортаңғы ми, ми көпірі және сопақша ми). Өмірлік маңызды рефлекстерді басқарады.",
+                functions: [
+                    "Тыныс алу жиілігі мен жүрек соғысын автоматты басқару",
+                    "Қан қысымы мен ас қорыту процестерін реттеу",
+                    "Ұйқы мен сергектік циклдерін бақылау",
+                    "Жұтыну, жөтелу және түшкіру рефлекстері"
+                ],
+                fact: "Ми бағаны адам ұйықтап жатқанда да еш үзіліссіз өмірлік функцияларды бақылап отырады.",
+                camPos: { x: 0.5, y: -2.0, z: 3.8 },
+                targetPos: { x: 0.15, y: -1.05, z: 0 }
+            }
+        };
+
+        // -----------------------------------------------------------------
+        // 2. THREE.JS 3D BRAIN VISUALIZATION ENGINE
+        // -----------------------------------------------------------------
+        let scene, camera, renderer, controls, brainGroup;
+        let regionMeshes = {};
+        let wireframeOverlays = [];
+        let neuralParticles, pulseSpheres = [];
+        let selectedRegion = 'frontal';
+        let renderMode = 'solid';
+        let autoRotateEnabled = true;
+
+        // Smooth camera interpolation targets
+        let targetCamPos = new THREE.Vector3(0, 0.4, 5.4);
+        let targetLookAt = new THREE.Vector3(0, 0, 0);
+        let isCameraTransitioning = false;
+
+        // Procedural Gyri (Brain Wrinkles) Displacement Function
+        function applyBrainGyri(geometry, scaleAmp = 0.085, freq = 6.5) {
+            const pos = geometry.attributes.position;
+            const v = new THREE.Vector3();
+            for (let i = 0; i < pos.count; i++) {
+                v.fromBufferAttribute(pos, i);
+                // Multi-layered trigonometric folding resembling cerebral sulci & gyri
+                const fold1 = Math.sin(v.x * freq + Math.cos(v.y * freq * 1.1)) * Math.cos(v.z * freq);
+                const fold2 = Math.sin(v.y * freq * 1.6 + v.z * freq * 1.4) * 0.5;
+                const ridge = Math.abs(fold1 + fold2); // Sharp sulci grooves
+                const displacement = 1.0 - ridge * scaleAmp;
+                v.multiplyScalar(displacement);
+                pos.setXYZ(i, v.x, v.y, v.z);
+            }
+            geometry.computeVertexNormals();
+        }
+
+        function init3DBrain() {
+            const wrapper = document.getElementById('brain-3d-wrapper');
+            const canvas = document.getElementById('brain-3d-canvas');
+            if (!wrapper || !canvas || typeof THREE === 'undefined') return;
+
+            // Scene
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x040711, 0.065);
+
+            // Camera
+            const width = wrapper.clientWidth;
+            const height = wrapper.clientHeight;
+            camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+            camera.position.set(0, 0.4, 5.4);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.25;
+
+            // OrbitControls
+            if (typeof THREE.OrbitControls !== 'undefined') {
+                controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.06;
+                controls.minDistance = 2.6;
+                controls.maxDistance = 9.0;
+                controls.autoRotate = true;
+                controls.autoRotateSpeed = 1.1;
+
+                // Stop programmatic camera transition if user manually grabs canvas
+                controls.addEventListener('start', () => {
+                    isCameraTransitioning = false;
+                });
+            }
+
+            // Cyber-Medical Studio Lighting
+            const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.85);
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.DirectionalLight(0x00f0ff, 1.4);
+            keyLight.position.set(5, 6, 5);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x8b5cf6, 1.3);
+            rimLight.position.set(-5, 3, -5);
+            scene.add(rimLight);
+
+            const bottomLight = new THREE.PointLight(0x10b981, 0.9, 12);
+            bottomLight.position.set(0, -4, 2);
+            scene.add(bottomLight);
+
+            // Main Brain Group
+            brainGroup = new THREE.Group();
+            scene.add(brainGroup);
+
+            // Helper to create symmetric left & right hemisphere lobes with procedural gyri
+            function createBilateralLobe(key, colorHex, emissiveHex, pos, scale, rotZ = 0, gyriAmp = 0.085, gyriFreq = 6.5) {
+                const group = new THREE.Group();
+                group.userData = { regionKey: key };
+
+                const mat = new THREE.MeshPhysicalMaterial({
+                    color: new THREE.Color(colorHex),
+                    emissive: new THREE.Color(emissiveHex),
+                    emissiveIntensity: 0.25,
+                    roughness: 0.32,
+                    metalness: 0.15,
+                    clearcoat: 0.65,
+                    clearcoatRoughness: 0.2,
+                    transparent: true,
+                    opacity: 0.94
+                });
+
+                const wireMat = new THREE.MeshBasicMaterial({
+                    color: new THREE.Color(colorHex),
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.12
+                });
+
+                [-1, 1].forEach(side => {
+                    const geo = new THREE.SphereGeometry(1, 44, 44);
+                    applyBrainGyri(geo, gyriAmp, gyriFreq);
+
+                    const mesh = new THREE.Mesh(geo, mat);
+                    mesh.position.set(pos.x, pos.y, side * pos.z);
+                    mesh.scale.set(scale.x, scale.y, scale.z);
+                    mesh.rotation.z = rotZ;
+                    mesh.userData = { regionKey: key };
+                    group.add(mesh);
+
+                    // Subtle neural mesh overlay
+                    const wireMesh = new THREE.Mesh(geo, wireMat);
+                    wireMesh.position.copy(mesh.position);
+                    wireMesh.scale.copy(mesh.scale).multiplyScalar(1.012);
+                    wireMesh.rotation.copy(mesh.rotation);
+                    group.add(wireMesh);
+                    wireframeOverlays.push(wireMesh);
+                });
+
+                brainGroup.add(group);
+                regionMeshes[key] = { group, material: mat, baseColor: new THREE.Color(colorHex), worldCenter: new THREE.Vector3(pos.x, pos.y, 0) };
+            }
+
+            // 1. Frontal Lobe (Маңдай бөлігі - Front -X)
+            createBilateralLobe('frontal', 0x00f0ff, 0x0284c7, { x: -0.68, y: 0.36, z: 0.44 }, { x: 0.92, y: 0.78, z: 0.56 }, 0.18, 0.09, 6.8);
+
+            // 2. Parietal Lobe (Төбе бөлігі - Top Rear +X/+Y)
+            createBilateralLobe('parietal', 0x8b5cf6, 0x5b21b6, { x: 0.35, y: 0.68, z: 0.44 }, { x: 0.78, y: 0.62, z: 0.55 }, -0.15, 0.085, 7.0);
+
+            // 3. Temporal Lobe (Самай бөлігі - Lower Side)
+            createBilateralLobe('temporal', 0x10b981, 0x047857, { x: -0.08, y: -0.22, z: 0.58 }, { x: 0.76, y: 0.42, z: 0.42 }, -0.22, 0.08, 7.2);
+
+            // 4. Occipital Lobe (Шүйде бөлігі - Back +X)
+            createBilateralLobe('occipital', 0xf43f5e, 0xbe123c, { x: 1.12, y: 0.12, z: 0.36 }, { x: 0.62, y: 0.56, z: 0.46 }, -0.3, 0.085, 7.2);
+
+            // 5. Cerebellum (Мишық - Lower Back +X/-Y, fine horizontal striations)
+            createBilateralLobe('cerebellum', 0xf59e0b, 0xb45309, { x: 0.76, y: -0.68, z: 0.34 }, { x: 0.54, y: 0.38, z: 0.44 }, 0.1, 0.05, 16.0);
+
+            // 6. Brainstem (Ми бағаны - Central Stalk going down)
+            const stemGroup = new THREE.Group();
+            stemGroup.userData = { regionKey: 'stem' };
+            const stemMat = new THREE.MeshPhysicalMaterial({
+                color: new THREE.Color(0x38bdf8),
+                emissive: new THREE.Color(0x0369a1),
+                emissiveIntensity: 0.3,
+                roughness: 0.35,
+                clearcoat: 0.5,
+                transparent: true,
+                opacity: 0.95
+            });
+            const stemGeo = new THREE.CylinderGeometry(0.24, 0.15, 1.35, 32);
+            const stemMesh = new THREE.Mesh(stemGeo, stemMat);
+            stemMesh.position.set(0.18, -0.92, 0);
+            stemMesh.rotation.z = 0.25;
+            stemMesh.userData = { regionKey: 'stem' };
+            stemGroup.add(stemMesh);
+
+            // Pons (Ми көпірі bulge)
+            const ponsGeo = new THREE.SphereGeometry(0.28, 28, 28);
+            const ponsMesh = new THREE.Mesh(ponsGeo, stemMat);
+            ponsMesh.position.set(0.08, -0.58, 0);
+            ponsMesh.scale.set(1.1, 0.9, 1.15);
+            ponsMesh.userData = { regionKey: 'stem' };
+            stemGroup.add(ponsMesh);
+
+            brainGroup.add(stemGroup);
+            regionMeshes['stem'] = { group: stemGroup, material: stemMat, baseColor: new THREE.Color(0x38bdf8), worldCenter: new THREE.Vector3(0.15, -0.9, 0) };
+
+            // 7. Ambient Neural Particle Aura & Synaptic Energy Pulses
+            createNeuralAura();
+
+            // Raycaster for direct 3D clicking
+            setup3DRaycaster(canvas);
+
+            // Resize Listener
+            window.addEventListener('resize', onWindowResize);
+
+            // Initial highlight
+            focusBrainRegion('frontal', false);
+
+            // Start Animation Loop
+            animate3D();
+        }
+
+        function createNeuralAura() {
+            const particleCount = 320;
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+
+            const c1 = new THREE.Color(0x00f0ff);
+            const c2 = new THREE.Color(0x8b5cf6);
+
+            for (let i = 0; i < particleCount; i++) {
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
+                const r = 1.85 + Math.random() * 1.4;
+
+                positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.85;
+                positions[i * 3 + 2] = r * Math.cos(phi);
+
+                const mixed = Math.random() > 0.5 ? c1 : c2;
+                colors[i * 3] = mixed.r;
+                colors[i * 3 + 1] = mixed.g;
+                colors[i * 3 + 2] = mixed.b;
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const mat = new THREE.PointsMaterial({
+                size: 0.045,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.75,
+                blending: THREE.AdditiveBlending
+            });
+
+            neuralParticles = new THREE.Points(geo, mat);
+            scene.add(neuralParticles);
+
+            // Synaptic Pulse Orbs traveling inside the brain
+            const pulseGeo = new THREE.SphereGeometry(0.055, 16, 16);
+            for (let i = 0; i < 14; i++) {
+                const pMat = new THREE.MeshBasicMaterial({
+                    color: i % 2 === 0 ? 0x00f0ff : 0xfbbf24,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                const orb = new THREE.Mesh(pulseGeo, pMat);
+                orb.userData = {
+                    angle: Math.random() * Math.PI * 2,
+                    speed: 0.025 + Math.random() * 0.03,
+                    radiusX: 0.6 + Math.random() * 0.7,
+                    radiusY: 0.4 + Math.random() * 0.5,
+                    radiusZ: 0.3 + Math.random() * 0.4,
+                    offsetY: (Math.random() - 0.5) * 0.6
+                };
+                brainGroup.add(orb);
+                pulseSpheres.push(orb);
+            }
+        }
+
+        function setup3DRaycaster(canvas) {
+            const raycaster = new THREE.Raycaster();
+            const mouse = new THREE.Vector2();
+            let downPos = { x: 0, y: 0 };
+
+            canvas.addEventListener('pointerdown', (e) => {
+                downPos = { x: e.clientX, y: e.clientY };
+            });
+
+            canvas.addEventListener('pointerup', (e) => {
+                // Only register click if user didn't drag to rotate
+                const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+                if (dist > 6) return;
+
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects(brainGroup.children, true);
+
+                for (let hit of intersects) {
+                    if (hit.object.userData && hit.object.userData.regionKey) {
+                        focusBrainRegion(hit.object.userData.regionKey, true);
+                        break;
+                    }
+                }
+            });
+        }
+
+        function focusBrainRegion(key, moveCamera = true) {
+            selectedRegion = key;
+            const info = REGION_DATA[key];
+            if (!info) return;
+
+            // Update 3D Mesh Highlights
+            Object.keys(regionMeshes).forEach(k => {
+                const item = regionMeshes[k];
+                if (key === 'all') {
+                    item.material.emissiveIntensity = 0.25;
+                    item.material.opacity = renderMode === 'hologram' ? 0.45 : 0.94;
+                } else if (k === key) {
+                    item.material.emissiveIntensity = 0.75;
+                    item.material.opacity = renderMode === 'hologram' ? 0.75 : 1.0;
+                } else {
+                    item.material.emissiveIntensity = 0.08;
+                    item.material.opacity = renderMode === 'hologram' ? 0.22 : 0.48;
+                }
+            });
+
+            // Update Region Selector Buttons
+            document.querySelectorAll('.reg-btn').forEach(btn => {
+                btn.className = "reg-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-700 hover:border-cyan-400 transition-all";
+            });
+            const activeBtn = document.getElementById(`reg-${key}`);
+            if (activeBtn) {
+                activeBtn.className = "reg-btn px-3 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/30 transition-all";
+            }
+
+            // Update Right Telemetry HUD
+            const panel = document.getElementById('telemetry-panel');
+            panel.className = `lg:col-span-4 hud-panel hud-panel-glow rounded-3xl p-6 sm:p-7 flex flex-col justify-between border-t-4 ${info.borderClass}`;
+            document.getElementById('hud-category').textContent = info.category;
+            document.getElementById('hud-latin').textContent = info.latin;
+            document.getElementById('hud-title').textContent = info.title;
+            document.getElementById('hud-description').textContent = info.description;
+            document.getElementById('hud-volume').textContent = info.volume;
+            document.getElementById('hud-freq').textContent = info.freq;
+
+            document.getElementById('hud-functions').innerHTML = info.functions.map(f =>
+                `<li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">›</span><span>${f}</span></li>`
+            ).join('');
+
+            document.getElementById('hud-fact').innerHTML = `<strong class="text-cyan-400">Ғылыми дерек:</strong> ${info.fact}`;
+
+            // Update Floating 3D Callout Text
+            const callout = document.getElementById('callout-3d');
+            if (key === 'all') {
+                callout.classList.add('hidden');
+            } else {
+                callout.classList.remove('hidden');
+                document.getElementById('callout-title').textContent = info.title;
+                document.getElementById('callout-sub').textContent = info.latin;
+            }
+
+            // Smoothly Transition Camera
+            if (moveCamera && info.camPos) {
+                targetCamPos.set(info.camPos.x, info.camPos.y, info.camPos.z);
+                targetLookAt.set(info.targetPos.x, info.targetPos.y, info.targetPos.z);
+                isCameraTransitioning = true;
+            }
+        }
+
+        function setRenderMode(mode) {
+            renderMode = mode;
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.className = "mode-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-900/85 text-cyan-300 border border-cyan-500/30 hover:bg-slate-800 transition-all";
+            });
+            const active = document.getElementById(`mode-${mode}`);
+            if (active) {
+                active.className = "mode-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/30 transition-all";
+            }
+
+            Object.keys(regionMeshes).forEach(k => {
+                const mat = regionMeshes[k].material;
+                if (mode === 'solid') {
+                    mat.wireframe = false;
+                    mat.opacity = (selectedRegion === 'all' || selectedRegion === k) ? 0.95 : 0.48;
+                } else if (mode === 'hologram') {
+                    mat.wireframe = false;
+                    mat.opacity = (selectedRegion === 'all' || selectedRegion === k) ? 0.55 : 0.2;
+                } else if (mode === 'wireframe') {
+                    mat.wireframe = true;
+                    mat.opacity = (selectedRegion === 'all' || selectedRegion === k) ? 0.85 : 0.3;
+                }
+            });
+
+            wireframeOverlays.forEach(w => {
+                w.visible = (mode !== 'wireframe');
+            });
+        }
+
+        function toggleAutoRotate() {
+            autoRotateEnabled = !autoRotateEnabled;
+            if (controls) controls.autoRotate = autoRotateEnabled;
+            const btn = document.getElementById('btn-autorotate');
+            if (autoRotateEnabled) {
+                btn.innerHTML = '<span>🔄 Авто-айналу: ҚОСУЛЫ</span>';
+                btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/90 text-emerald-400 border border-emerald-500/40 hover:bg-slate-800 transition-all flex items-center gap-1.5";
+            } else {
+                btn.innerHTML = '<span>⏸️ Авто-айналу: ӨШІРУЛІ</span>';
+                btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/90 text-slate-400 border border-slate-700 hover:bg-slate-800 transition-all flex items-center gap-1.5";
+            }
+        }
+
+        function triggerBrainPulse() {
+            // Boost pulse speeds and glow temporarily
+            pulseSpheres.forEach(orb => {
+                orb.userData.speed = 0.14;
+                orb.scale.set(1.8, 1.8, 1.8);
+            });
+            Object.values(regionMeshes).forEach(item => {
+                item.material.emissiveIntensity = 0.95;
+            });
+
+            setTimeout(() => {
+                pulseSpheres.forEach(orb => {
+                    orb.userData.speed = 0.03 + Math.random() * 0.025;
+                    orb.scale.set(1, 1, 1);
+                });
+                focusBrainRegion(selectedRegion, false);
+            }, 900);
+        }
+
+        function resetCameraView() {
+            focusBrainRegion('all', true);
+        }
+
+        function updateCalloutPosition() {
+            const callout = document.getElementById('callout-3d');
+            if (!callout || selectedRegion === 'all' || !regionMeshes[selectedRegion]) return;
+
+            const wrapper = document.getElementById('brain-3d-wrapper');
+            const worldPos = regionMeshes[selectedRegion].worldCenter.clone();
+            brainGroup.localToWorld(worldPos);
+
+            worldPos.project(camera);
+
+            const x = (worldPos.x * 0.5 + 0.5) * wrapper.clientWidth;
+            const y = (-(worldPos.y * 0.5) + 0.5) * wrapper.clientHeight;
+
+            if (worldPos.z < 1) {
+                callout.style.left = `${x}px`;
+                callout.style.top = `${y}px`;
+                callout.style.opacity = '1';
+            } else {
+                callout.style.opacity = '0';
+            }
+        }
+
+        function onWindowResize() {
+            const wrapper = document.getElementById('brain-3d-wrapper');
+            if (!wrapper || !renderer || !camera) return;
+            camera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+
+            const time = Date.now() * 0.001;
+
+            // Subtle breathing levitation of 3D brain
+            if (brainGroup) {
+                brainGroup.position.y = Math.sin(time * 1.5) * 0.045;
+            }
+
+            // Rotate ambient neural particles slowly
+            if (neuralParticles) {
+                neuralParticles.rotation.y = time * 0.06;
+                neuralParticles.rotation.x = Math.sin(time * 0.2) * 0.08;
+            }
+
+            // Animate synaptic energy pulses inside brain pathways
+            pulseSpheres.forEach(orb => {
+                orb.userData.angle += orb.userData.speed;
+                const a = orb.userData.angle;
+                orb.position.set(
+                    Math.cos(a) * orb.userData.radiusX,
+                    Math.sin(a * 1.3) * orb.userData.radiusY + orb.userData.offsetY,
+                    Math.sin(a) * orb.userData.radiusZ
+                );
+            });
+
+            // Smooth camera transition when clicking buttons/lobes
+            if (isCameraTransitioning && controls) {
+                camera.position.lerp(targetCamPos, 0.065);
+                controls.target.lerp(targetLookAt, 0.065);
+                if (camera.position.distanceTo(targetCamPos) < 0.04) {
+                    isCameraTransitioning = false;
+                }
+            }
+
+            if (controls) controls.update();
+            updateCalloutPosition();
+
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // 3. INTERACTIVE 2.5D NEURON ACTION POTENTIAL CANVAS SIMULATOR
+        // -----------------------------------------------------------------
+        let neuronCanvas, neuronCtx;
+        let activeImpulses = [];
+        let neurotransmitterParticles = [];
+
+        function initNeuronSimulator() {
+            neuronCanvas = document.getElementById('neuron-sim-canvas');
+            if (!neuronCanvas) return;
+            neuronCtx = neuronCanvas.getContext('2d');
+
+            const resizeNeuron = () => {
+                const rect = neuronCanvas.parentElement.getBoundingClientRect();
+                neuronCanvas.width = rect.width;
+                neuronCanvas.height = rect.height;
+            };
+            resizeNeuron();
+            window.addEventListener('resize', resizeNeuron);
+
+            // Auto-fire an impulse every 3.5 seconds so it's alive
+            setInterval(() => {
+                if (activeImpulses.length === 0) {
+                    fireNeuronImpulse();
+                }
+            }, 3800);
+
+            animateNeuronSim();
+        }
+
+        function fireNeuronImpulse() {
+            activeImpulses.push({ progress: 0 });
+            const statusEl = document.getElementById('synapse-status');
+            if (statusEl) {
+                statusEl.textContent = "⚡ Электр импульсі өтуде!";
+                statusEl.className = "text-cyan-400 font-bold";
+            }
+        }
+
+        function animateNeuronSim() {
+            requestAnimationFrame(animateNeuronSim);
+            if (!neuronCtx || !neuronCanvas) return;
+
+            const w = neuronCanvas.width;
+            const h = neuronCanvas.height;
+            neuronCtx.clearRect(0, 0, w, h);
+
+            const cy = h * 0.5;
+            const somaX = w * 0.22;
+            const axonEndX = w * 0.78;
+            const targetNeuronX = w * 0.90;
+
+            // Draw Dendrites (Left)
+            neuronCtx.strokeStyle = '#0ea5e9';
+            neuronCtx.lineWidth = 3;
+            const branches = [
+                [-70, -65], [-85, -25], [-80, 25], [-65, 65], [-40, -80], [-40, 80]
+            ];
+            branches.forEach(([dx, dy]) => {
+                neuronCtx.beginPath();
+                neuronCtx.moveTo(somaX, cy);
+                neuronCtx.quadraticCurveTo(somaX + dx * 0.5, cy + dy * 0.3, somaX + dx, cy + dy);
+                neuronCtx.stroke();
+            });
+
+            // Draw Axon Core Line
+            neuronCtx.strokeStyle = '#334155';
+            neuronCtx.lineWidth = 6;
+            neuronCtx.beginPath();
+            neuronCtx.moveTo(somaX, cy);
+            neuronCtx.lineTo(axonEndX, cy);
+            neuronCtx.stroke();
+
+            // Draw Myelin Sheaths (4 glowing segments)
+            const axonLen = axonEndX - (somaX + 45);
+            const segCount = 4;
+            const segWidth = (axonLen / segCount) * 0.76;
+            for (let i = 0; i < segCount; i++) {
+                const sx = somaX + 45 + i * (axonLen / segCount);
+                neuronCtx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+                neuronCtx.strokeStyle = '#10b981';
+                neuronCtx.lineWidth = 2;
+                neuronCtx.beginPath();
+                neuronCtx.roundRect(sx, cy - 16, segWidth, 32, 12);
+                neuronCtx.fill();
+                neuronCtx.stroke();
+            }
+
+            // Draw Soma (Cell Body)
+            const grad = neuronCtx.createRadialGradient(somaX, cy, 5, somaX, cy, 38);
+            grad.addColorStop(0, '#38bdf8');
+            grad.addColorStop(1, '#1e3a8a');
+            neuronCtx.fillStyle = grad;
+            neuronCtx.beginPath();
+            neuronCtx.arc(somaX, cy, 34, 0, Math.PI * 2);
+            neuronCtx.fill();
+            neuronCtx.strokeStyle = '#00f0ff';
+            neuronCtx.lineWidth = 2;
+            neuronCtx.stroke();
+
+            // Nucleus
+            neuronCtx.fillStyle = '#8b5cf6';
+            neuronCtx.beginPath();
+            neuronCtx.arc(somaX, cy, 12, 0, Math.PI * 2);
+            neuronCtx.fill();
+
+            // Axon Terminal Bulb
+            neuronCtx.fillStyle = '#f59e0b';
+            neuronCtx.beginPath();
+            neuronCtx.arc(axonEndX, cy, 14, 0, Math.PI * 2);
+            neuronCtx.fill();
+
+            // Post-synaptic Receptor Dendrite (Right)
+            neuronCtx.strokeStyle = '#8b5cf6';
+            neuronCtx.lineWidth = 5;
+            neuronCtx.beginPath();
+            neuronCtx.moveTo(targetNeuronX, cy - 35);
+            neuronCtx.quadraticCurveTo(targetNeuronX - 18, cy, targetNeuronX, cy + 35);
+            neuronCtx.stroke();
+
+            // Labels on Canvas
+            neuronCtx.fillStyle = '#94a3b8';
+            neuronCtx.font = '11px JetBrains Mono, monospace';
+            neuronCtx.textAlign = 'center';
+            neuronCtx.fillText('Дендриттер', somaX - 65, cy + 95);
+            neuronCtx.fillText('Сома (Ядро)', somaX, cy + 55);
+            neuronCtx.fillText('Миелин қабықшасы (Аксон)', (somaX + axonEndX) * 0.5, cy + 42);
+            neuronCtx.fillText('Синапс саңылауы', (axonEndX + targetNeuronX) * 0.5, cy - 45);
+
+            // Update & Draw Traveling Action Potential Impulses
+            for (let i = activeImpulses.length - 1; i >= 0; i--) {
+                const imp = activeImpulses[i];
+                imp.progress += 0.016;
+
+                const curX = somaX + (axonEndX - somaX) * Math.min(imp.progress, 1);
+
+                // Glowing electric bolt wave
+                const pulseGrad = neuronCtx.createRadialGradient(curX, cy, 2, curX, cy, 28);
+                pulseGrad.addColorStop(0, '#ffffff');
+                pulseGrad.addColorStop(0.4, '#00f0ff');
+                pulseGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+                neuronCtx.fillStyle = pulseGrad;
+                neuronCtx.beginPath();
+                neuronCtx.arc(curX, cy, 28, 0, Math.PI * 2);
+                neuronCtx.fill();
+
+                if (imp.progress >= 1) {
+                    activeImpulses.splice(i, 1);
+                    // Spawn neurotransmitters across synaptic cleft
+                    for (let p = 0; p < 14; p++) {
+                        neurotransmitterParticles.push({
+                            x: axonEndX + 10,
+                            y: cy + (Math.random() - 0.5) * 20,
+                            vx: 1.5 + Math.random() * 2,
+                            vy: (Math.random() - 0.5) * 1.5,
+                            life: 1.0
+                        });
+                    }
+                    const statusEl = document.getElementById('synapse-status');
+                    if (statusEl) {
+                        statusEl.textContent = "✨ Нейромедиаторлар бөлінді!";
+                        statusEl.className = "text-amber-400 font-bold";
+                    }
+                }
+            }
+
+            // Update & Draw Neurotransmitters
+            for (let i = neurotransmitterParticles.length - 1; i >= 0; i--) {
+                const pt = neurotransmitterParticles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.life -= 0.025;
+
+                if (pt.life <= 0 || pt.x >= targetNeuronX - 8) {
+                    neurotransmitterParticles.splice(i, 1);
+                    if (neurotransmitterParticles.length === 0) {
+                        const statusEl = document.getElementById('synapse-status');
+                        if (statusEl) {
+                            statusEl.textContent = "Күту режимі";
+                            statusEl.className = "text-white font-bold";
+                        }
+                    }
+                    continue;
+                }
+
+                neuronCtx.fillStyle = `rgba(251, 191, 36, ${pt.life})`;
+                neuronCtx.beginPath();
+                neuronCtx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+                neuronCtx.fill();
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // 4. INTERACTIVE NEURO-QUIZ LOGIC
+        // -----------------------------------------------------------------
+        const QUIZ_ITEMS = [
+            {
+                q: "Мидағы барлық нейрондардың шамамен 50%-ы орналасқан, дененің тепе-теңдігі мен қимыл дәлдігіне жауап беретін бөлім қайсы?",
+                opts: ["Маңдай бөлігі", "Мишық (Cerebellum)", "Шүйде бөлігі", "Таламус"],
+                ans: 1,
+                exp: "Дұрыс! Мишық ми көлемінің 10%-ын ғана құраса да, онда 50 миллиардтан астам нейрон шоғырланған."
+            },
+            {
+                q: "Адамның логикалық ойлауына, шешім қабылдауына және сөйлеу тілін құрастыруына (Брока орталығы) қай бөлік жауап береді?",
+                opts: ["Маңдай бөлігі (Lobus frontalis)", "Шүйде бөлігі", "Ми бағаны", "Төбе бөлігі"],
+                ans: 0,
+                exp: "Дұрыс! Маңдай бөлігі — жоғары когнитивті функциялар мен ерікті қозғалыстардың орталығы."
+            },
+            {
+                q: "Аксон бойымен жүйке импульсінің өту жылдамдығын 100 есеге дейін арттыратын оқшаулағыш қабат қалай аталады?",
+                opts: ["Дендрит", "Синапс", "Миелин қабықшасы", "Гиппокамп"],
+                ans: 2,
+                exp: "Дұрыс! Миелин қабықшасы сигналдың аксон бойымен секірмелі түрде өте жоғары жылдамдықпен (120 м/с дейін) өтуін қамтамасыз етеді."
+            },
+            {
+                q: "Көздің торлы қабығынан келетін сигналдарды өңдеп, түстер мен пішіндерді ажырататын ми бөлігі қайсы?",
+                opts: ["Самай бөлігі", "Шүйде бөлігі (Lobus occipitalis)", "Сопақша ми", "Сүйелді дене"],
+                ans: 1,
+                exp: "Дұрыс! Шүйде бөлігі — мидың басты көру анализаторы."
+            },
+            {
+                q: "Тыныс алу, жүрек соғысы және қан қысымы сияқты өмірлік маңызды автоматты процестерді қай құрылым басқарады?",
+                opts: ["Ми бағаны (Truncus encephali)", "Төбе бөлігі", "Оң ми сыңары", "Гипофиз"],
+                ans: 0,
+                exp: "Дұрыс! Ми бағаны мен сопақша ми тіршілік үшін аса маңызды рефлекстерді үздіксіз бақылайды."
+            }
+        ];
+
+        let qIndex = 0;
+        let qScore = 0;
+        let qLocked = false;
+
+        function renderQuizQuestion() {
+            qLocked = false;
+            const item = QUIZ_ITEMS[qIndex];
+            document.getElementById('q-counter').textContent = `СҰРАҚ 0${qIndex + 1} / 0${QUIZ_ITEMS.length}`;
+            document.getElementById('q-score').textContent = `ҰПАЙ: ${qScore}`;
+            document.getElementById('q-progress').style.width = `${((qIndex + 1) / QUIZ_ITEMS.length) * 100}%`;
+            document.getElementById('q-text').textContent = item.q;
+
+            const optsDiv = document.getElementById('q-options');
+            optsDiv.innerHTML = '';
+
+            item.opts.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-cyan-400 text-slate-200 font-medium text-sm sm:text-base transition-all flex items-center gap-3";
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 text-cyan-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">0${idx + 1}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => selectQuizAnswer(idx, btn);
+                optsDiv.appendChild(btn);
+            });
+
+            document.getElementById('q-feedback').classList.add('hidden');
+            document.getElementById('q-next').classList.add('hidden');
+        }
+
+        function selectQuizAnswer(idx, btn) {
+            if (qLocked) return;
+            qLocked = true;
+
+            const item = QUIZ_ITEMS[qIndex];
+            const allBtns = document.getElementById('q-options').children;
+            const fb = document.getElementById('q-feedback');
+
+            if (idx === item.ans) {
+                qScore++;
+                document.getElementById('q-score').textContent = `ҰПАЙ: ${qScore}`;
+                btn.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-white');
+                fb.className = "mt-5 p-4 rounded-xl text-sm bg-emerald-500/15 border border-emerald-500/30 text-emerald-200";
+                fb.textContent = item.exp;
+            } else {
+                btn.classList.add('border-rose-500', 'bg-rose-500/20', 'text-white');
+                allBtns[item.ans].classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-white');
+                fb.className = "mt-5 p-4 rounded-xl text-sm bg-rose-500/15 border border-rose-500/30 text-rose-200";
+                fb.textContent = `Қате! ${item.exp}`;
+            }
+
+            fb.classList.remove('hidden');
+            const nextBtn = document.getElementById('q-next');
+            nextBtn.textContent = qIndex === QUIZ_ITEMS.length - 1 ? "Нәтижені көру →" : "Келесі сұрақ →";
+            nextBtn.classList.remove('hidden');
+        }
+
+        function handleNextQuestion() {
+            qIndex++;
+            if (qIndex < QUIZ_ITEMS.length) {
+                renderQuizQuestion();
+            } else {
+                document.getElementById('quiz-box').classList.add('hidden');
+                const finalDiv = document.getElementById('quiz-final');
+                finalDiv.classList.remove('hidden');
+                document.getElementById('final-summary').textContent = `Сіз ${QUIZ_ITEMS.length} сұрақтың ${qScore}-еуіне дұрыс жауап бердіңіз!`;
+                document.getElementById('final-icon').textContent = qScore === 5 ? "🏆" : qScore >= 3 ? "🧠" : "📚";
+            }
+        }
+
+        function resetNeuroQuiz() {
+            qIndex = 0;
+            qScore = 0;
+            document.getElementById('quiz-final').classList.add('hidden');
+            document.getElementById('quiz-box').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        // Initialize All Systems on Window Load
+        window.addEventListener('load', () => {
+            init3DBrain();
+            initNeuronSimulator();
+            renderQuizQuestion();
+        });
+    </script>
+</body>
+</html>
